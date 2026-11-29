@@ -6,5 +6,13 @@
 .empty { margin: 0; padding: 54px 20px; text-align: center; }
 .content { min-height: 260px; }
 .content > :global([role='status']) { margin: 50px 22px; }
+.headerActions { display: flex; align-items: center; gap: 10px; }
 .refreshButton { border: 1px solid #d0d5dd; border-radius: 9px; padding: 9px 14px; color: #344054; background: white; font-weight: 700; }
 .refreshButton:hover { background: #f9fafb; }
+.scheduleButton { border: 1px solid #2563eb; border-radius: 9px; padding: 9px 14px; color: white; background: #2563eb; font-weight: 700; }
+.scheduleButton:hover { background: #1d4ed8; }
+
+@media (max-width: 700px) {
+  .headerActions { width: 100%; }
+  .headerActions button { flex: 1; }
+}
