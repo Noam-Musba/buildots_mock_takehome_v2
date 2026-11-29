@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { listWorkers } from "../api/scheduleApi";
+import { listWorkers, ShiftConflictError } from "../api/scheduleApi";
 import type { ShiftInput, SiteId, Worker } from "../types/schedule";
 
 interface UseShiftFormOptions {
@@ -17,6 +17,11 @@ interface FormValues {
 }
 
 type FormErrors = Partial<Record<keyof FormValues, string>>;
+
+interface SubmitError {
+  title: string;
+  message: string;
+}
 
 const timeRangeError = "End time must be later than start time.";
 
@@ -47,6 +52,23 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
+function getSubmitError(requestError: unknown): SubmitError {
+  if (requestError instanceof ShiftConflictError) {
+    return {
+      title: "Worker has an overlapping shift",
+      message: requestError.message,
+    };
+  }
+
+  return {
+    title: "Could not save shift",
+    message:
+      requestError instanceof Error
+        ? requestError.message
+        : "Could not save this shift.",
+  };
+}
+
 export function useShiftForm({
   onSubmit,
   initialValues,
@@ -60,7 +82,7 @@ export function useShiftForm({
   const [workersLoading, setWorkersLoading] = useState(loadWorkers);
   const [workersError, setWorkersError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   const liveTimeRangeError =
     values.startTime && values.endTime && values.endTime <= values.startTime
       ? timeRangeError
@@ -130,11 +152,7 @@ export function useShiftForm({
         endTime: values.endTime,
       });
     } catch (requestError: unknown) {
-      setSubmitError(
-        requestError instanceof Error
-          ? requestError.message
-          : "Could not save this shift.",
-      );
+      setSubmitError(getSubmitError(requestError));
     } finally {
       setSubmitting(false);
     }
