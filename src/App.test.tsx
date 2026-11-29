@@ -1,16 +1,26 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createShift, listWorkers, updateShift } from './api/scheduleApi';
+import {
+  createShift,
+  listWorkers,
+  ShiftConflictError,
+  updateShift,
+} from './api/scheduleApi';
 import { App } from './App';
 import { seedShifts, workers } from './data/schedule';
 import { useShifts } from './hooks/useShifts';
 
-vi.mock('./api/scheduleApi', () => ({
-  createShift: vi.fn(),
-  listWorkers: vi.fn(),
-  updateShift: vi.fn(),
-}));
+vi.mock('./api/scheduleApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./api/scheduleApi')>();
+
+  return {
+    ...actual,
+    createShift: vi.fn(),
+    listWorkers: vi.fn(),
+    updateShift: vi.fn(),
+  };
+});
 
 vi.mock('./hooks/useShifts', () => ({
   useShifts: vi.fn(),
@@ -91,5 +101,28 @@ describe('App shift flows', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(listWorkers).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the edit form open with its values when the API reports a conflict', async () => {
+    const user = userEvent.setup();
+    vi.mocked(updateShift).mockRejectedValue(
+      new ShiftConflictError('Dana Levi is already scheduled from 12:00 to 16:00.'),
+    );
+    render(<App />);
+
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    const dialog = screen.getByRole('dialog', { name: 'Edit shift' });
+    await user.clear(within(dialog).getByLabelText('End time'));
+    await user.type(within(dialog).getByLabelText('End time'), '16:30');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('Worker has an overlapping shift');
+    expect(alert).toHaveTextContent(
+      'Dana Levi is already scheduled from 12:00 to 16:00.',
+    );
+    expect(within(dialog).getByLabelText('End time')).toHaveValue('16:30');
+    expect(screen.getByRole('dialog', { name: 'Edit shift' })).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,7 @@
 .timeGuidanceError { padding: 9px 11px; border: 1px solid #fecdca; border-radius: 9px; color: #b42318; background: #fffbfa; }
 .timeGuidanceError::before { color: white; background: #d92d20; content: '!'; }
 .submitError { margin: 0; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 9px; color: #991b1b; background: #fff1f2; font-size: 0.9rem; }
+.submitError p { margin: 4px 0 0; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin: 4px -22px -22px; padding: 18px 22px; border-top: 1px solid #eaecf0; }
 .actions button { border-radius: 9px; padding: 9px 14px; font-weight: 700; }
 .actions button:disabled { cursor: not-allowed; opacity: 0.6; }

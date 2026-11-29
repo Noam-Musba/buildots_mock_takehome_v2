@@ -1,13 +1,18 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listWorkers } from '../../api/scheduleApi';
+import { listWorkers, ShiftConflictError } from '../../api/scheduleApi';
 import { workers } from '../../data/schedule';
 import { ShiftForm } from './ShiftForm';
 
-vi.mock('../../api/scheduleApi', () => ({
-  listWorkers: vi.fn(),
-}));
+vi.mock('../../api/scheduleApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/scheduleApi')>();
+
+  return {
+    ...actual,
+    listWorkers: vi.fn(),
+  };
+});
 
 afterEach(cleanup);
 
@@ -105,6 +110,28 @@ describe('ShiftForm', () => {
     await user.click(screen.getByRole('button', { name: 'Schedule worker' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Temporary network error');
+    expect(screen.getByLabelText('Worker')).toHaveValue('w-1');
+    expect(screen.getByLabelText('Site')).toHaveValue('harbor');
+    expect(screen.getByLabelText('Date')).toHaveValue('2026-12-08');
+    expect(screen.getByLabelText('Start time')).toHaveValue('08:00');
+    expect(screen.getByLabelText('End time')).toHaveValue('16:00');
+  });
+
+  it('explains a shift conflict and preserves the entered values', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockRejectedValue(
+      new ShiftConflictError('Dana Levi is already scheduled from 07:00 to 15:00.'),
+    );
+
+    render(<ShiftForm onSubmit={onSubmit} onCancel={vi.fn()} />);
+    await fillValidForm(user);
+    await user.click(screen.getByRole('button', { name: 'Schedule worker' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Worker has an overlapping shift');
+    expect(alert).toHaveTextContent(
+      'Dana Levi is already scheduled from 07:00 to 15:00.',
+    );
     expect(screen.getByLabelText('Worker')).toHaveValue('w-1');
     expect(screen.getByLabelText('Site')).toHaveValue('harbor');
     expect(screen.getByLabelText('Date')).toHaveValue('2026-12-08');

@@ -42,9 +42,10 @@ export function ShiftForm({
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       {submitError ? (
-        <p className={styles.submitError} role="alert">
-          {submitError}
-        </p>
+        <div className={styles.submitError} role="alert">
+          <strong>{submitError.title}</strong>
+          <p>{submitError.message}</p>
+        </div>
       ) : null}
 
       <FormField
