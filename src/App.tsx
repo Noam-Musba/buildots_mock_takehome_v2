@@ -15,21 +15,21 @@ export function App() {
   const [siteId, setSiteId] = useState<SiteId | 'all'>('all');
   const [createFormOpen, setCreateFormOpen] = useState(false);
   const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
-  const { shifts, loading, error, reload } = useShifts(siteId);
+  const { shifts, loading, error, reload, applyShift } = useShifts(siteId);
   const editingShift = shifts.find((shift) => shift.id === editingShiftId) ?? null;
 
   const handleCreateShift = async (input: ShiftInput) => {
-    await createShift(input);
+    const createdShift = await createShift(input);
+    applyShift(createdShift);
     setCreateFormOpen(false);
-    reload();
   };
 
   const handleUpdateShift = async (input: ShiftInput) => {
     if (!editingShift) return;
 
-    await updateShift(editingShift.id, input);
+    const updatedShift = await updateShift(editingShift.id, input);
+    applyShift(updatedShift);
     setEditingShiftId(null);
-    reload();
   };
 
   return (

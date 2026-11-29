@@ -7,6 +7,11 @@ interface UseShiftsResult {
   loading: boolean;
   error: string | null;
   reload: () => void;
+  applyShift: (shift: Shift) => void;
+}
+
+function compareShifts(a: Shift, b: Shift) {
+  return `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`);
 }
 
 export function useShifts(siteId: SiteId | 'all'): UseShiftsResult {
@@ -14,6 +19,18 @@ export function useShifts(siteId: SiteId | 'all'): UseShiftsResult {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadVersion, setReloadVersion] = useState(0);
+
+  const applyShift = (shift: Shift) => {
+    setShifts((currentShifts) => {
+      const remainingShifts = currentShifts.filter((item) => item.id !== shift.id);
+
+      if (siteId !== 'all' && shift.siteId !== siteId) {
+        return remainingShifts;
+      }
+
+      return [...remainingShifts, shift].sort(compareShifts);
+    });
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,5 +59,6 @@ export function useShifts(siteId: SiteId | 'all'): UseShiftsResult {
     loading,
     error,
     reload: () => setReloadVersion((value) => value + 1),
+    applyShift,
   };
 }
