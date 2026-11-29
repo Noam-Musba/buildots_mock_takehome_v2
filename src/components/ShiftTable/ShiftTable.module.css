@@ -1,4 +1,4 @@
-.wrapper { overflow-x: auto; }
+.wrapper { position: relative; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { padding: 15px 18px; border-bottom: 1px solid #eceef3; text-align: left; white-space: nowrap; }
 .table th { color: #667085; font-size: 0.8rem; font-weight: 700; background: #f9fafb; }

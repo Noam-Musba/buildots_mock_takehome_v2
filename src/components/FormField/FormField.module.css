@@ -1,4 +1,5 @@
 .field { display: grid; gap: 7px; }
 .field label { color: #344054; font-size: 0.88rem; font-weight: 700; }
-.field input, .field select { width: 100%; border: 1px solid #d0d5dd; border-radius: 9px; padding: 9px 10px; background: white; }
-.error { margin: 0; color: #b42318; font-size: 0.82rem; }
+.field input, .field select { width: 100%; border: 1px solid #d0d5dd; border-radius: 9px; padding: 9px 10px; background: white; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.field input[aria-invalid='true'], .field select[aria-invalid='true'] { border-color: #f04438; box-shadow: 0 0 0 3px rgb(240 68 56 / 10%); }
+.error { margin: 0; color: #b42318; font-size: 0.82rem; line-height: 1.4; }
