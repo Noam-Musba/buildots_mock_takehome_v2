@@ -1,0 +1,8 @@
+.wrapper { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 15px 18px; border-bottom: 1px solid #eceef3; text-align: left; white-space: nowrap; }
+.table th { color: #667085; font-size: 0.8rem; font-weight: 700; background: #f9fafb; }
+.worker { font-weight: 700; }
+.shiftId { margin-top: 3px; color: #98a2b3; font-size: 0.77rem; }
+.editButton { border: 0; color: #2563eb; background: transparent; font-weight: 700; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; clip-path: inset(50%); }

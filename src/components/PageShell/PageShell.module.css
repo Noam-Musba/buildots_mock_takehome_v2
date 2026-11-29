@@ -1,0 +1,24 @@
+.page {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 40px 0 64px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.header h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.8rem); }
+.eyebrow { margin: 0 0 8px; color: #2563eb; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; }
+.subtitle { margin: 8px 0 0; color: #667085; }
+.actions { flex: none; }
+
+@media (max-width: 700px) {
+  .page { width: min(100% - 24px, 1120px); padding-top: 24px; }
+  .header { align-items: flex-start; flex-direction: column; }
+  .actions { width: 100%; }
+}
