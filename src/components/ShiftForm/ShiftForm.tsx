@@ -62,6 +62,7 @@ export function ShiftForm({
         ) : (
           <select
             id="shift-worker"
+            data-modal-initial-focus
             value={values.workerId}
             onChange={(event) => updateValue("workerId", event.target.value)}
             disabled={workersLoading || Boolean(workersError) || submitting}
@@ -83,6 +84,7 @@ export function ShiftForm({
       <FormField label="Site" htmlFor="shift-site" error={errors.siteId}>
         <select
           id="shift-site"
+          data-modal-initial-focus={editing ? '' : undefined}
           value={values.siteId}
           onChange={(event) =>
             updateValue("siteId", event.target.value as SiteId | "")
