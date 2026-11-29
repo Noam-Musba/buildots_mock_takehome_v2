@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import styles from './App.module.css';
-import { createShift } from './api/scheduleApi';
+import { createShift, updateShift } from './api/scheduleApi';
 import { sites } from './data/schedule';
 import { useShifts } from './hooks/useShifts';
 import type { ShiftInput, SiteId } from './types/schedule';
@@ -14,11 +14,21 @@ import { Spinner } from './components/Spinner/Spinner';
 export function App() {
   const [siteId, setSiteId] = useState<SiteId | 'all'>('all');
   const [createFormOpen, setCreateFormOpen] = useState(false);
+  const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
   const { shifts, loading, error, reload } = useShifts(siteId);
+  const editingShift = shifts.find((shift) => shift.id === editingShiftId) ?? null;
 
   const handleCreateShift = async (input: ShiftInput) => {
     await createShift(input);
     setCreateFormOpen(false);
+    reload();
+  };
+
+  const handleUpdateShift = async (input: ShiftInput) => {
+    if (!editingShift) return;
+
+    await updateShift(editingShift.id, input);
+    setEditingShiftId(null);
     reload();
   };
 
@@ -71,7 +81,7 @@ export function App() {
               <p className={styles.empty}>No shifts match this site.</p>
             ) : null}
             {!loading && !error && shifts.length > 0 ? (
-              <ShiftTable shifts={shifts} />
+              <ShiftTable shifts={shifts} onEdit={setEditingShiftId} />
             ) : null}
           </div>
         </section>
@@ -86,6 +96,31 @@ export function App() {
           onSubmit={handleCreateShift}
           onCancel={() => setCreateFormOpen(false)}
         />
+      </Modal>
+
+      <Modal
+        open={Boolean(editingShift)}
+        title="Edit shift"
+        onClose={() => setEditingShiftId(null)}
+      >
+        {editingShift ? (
+          <ShiftForm
+            key={editingShift.id}
+            mode="edit"
+            initialValues={{
+              workerId: editingShift.workerId,
+              siteId: editingShift.siteId,
+              date: editingShift.date,
+              startTime: editingShift.startTime,
+              endTime: editingShift.endTime,
+            }}
+            workerDisplayValue={`${editingShift.workerName} — ${editingShift.trade}`}
+            submitLabel="Save changes"
+            submittingLabel="Saving..."
+            onSubmit={handleUpdateShift}
+            onCancel={() => setEditingShiftId(null)}
+          />
+        ) : null}
       </Modal>
     </>
   );

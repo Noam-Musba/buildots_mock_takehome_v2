@@ -7,9 +7,23 @@ import styles from "./ShiftForm.module.css";
 interface ShiftFormProps {
   onSubmit: (input: ShiftInput) => Promise<void>;
   onCancel: () => void;
+  initialValues?: ShiftInput;
+  mode?: "create" | "edit";
+  workerDisplayValue?: string;
+  submitLabel?: string;
+  submittingLabel?: string;
 }
 
-export function ShiftForm({ onSubmit, onCancel }: ShiftFormProps) {
+export function ShiftForm({
+  onSubmit,
+  onCancel,
+  initialValues,
+  mode = "create",
+  workerDisplayValue,
+  submitLabel = "Schedule worker",
+  submittingLabel = "Scheduling...",
+}: ShiftFormProps) {
+  const editing = mode === "edit";
   const {
     values,
     errors,
@@ -23,7 +37,7 @@ export function ShiftForm({ onSubmit, onCancel }: ShiftFormProps) {
     endTimeInvalid,
     updateValue,
     handleSubmit,
-  } = useShiftForm({ onSubmit });
+  } = useShiftForm({ onSubmit, initialValues, loadWorkers: !editing });
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -38,23 +52,31 @@ export function ShiftForm({ onSubmit, onCancel }: ShiftFormProps) {
         htmlFor="shift-worker"
         error={errors.workerId ?? workersError ?? undefined}
       >
-        <select
-          id="shift-worker"
-          value={values.workerId}
-          onChange={(event) => updateValue("workerId", event.target.value)}
-          disabled={workersLoading || Boolean(workersError) || submitting}
-          aria-invalid={Boolean(errors.workerId || workersError)}
-          required
-        >
-          <option value="">
-            {workersLoading ? "Loading workers..." : "Choose a worker"}
-          </option>
-          {workers.map((worker) => (
-            <option key={worker.id} value={worker.id}>
-              {worker.name} — {worker.trade}
+        {editing ? (
+          <input
+            id="shift-worker"
+            value={workerDisplayValue ?? values.workerId}
+            readOnly
+          />
+        ) : (
+          <select
+            id="shift-worker"
+            value={values.workerId}
+            onChange={(event) => updateValue("workerId", event.target.value)}
+            disabled={workersLoading || Boolean(workersError) || submitting}
+            aria-invalid={Boolean(errors.workerId || workersError)}
+            required
+          >
+            <option value="">
+              {workersLoading ? "Loading workers..." : "Choose a worker"}
             </option>
-          ))}
-        </select>
+            {workers.map((worker) => (
+              <option key={worker.id} value={worker.id}>
+                {worker.name} — {worker.trade}
+              </option>
+            ))}
+          </select>
+        )}
       </FormField>
 
       <FormField label="Site" htmlFor="shift-site" error={errors.siteId}>
@@ -146,9 +168,9 @@ export function ShiftForm({ onSubmit, onCancel }: ShiftFormProps) {
         <button
           type="submit"
           className={styles.submitButton}
-          disabled={submitting || workersLoading || Boolean(workersError)}
+          disabled={submitting || (!editing && (workersLoading || Boolean(workersError)))}
         >
-          {submitting ? "Scheduling..." : "Schedule worker"}
+          {submitting ? submittingLabel : submitLabel}
         </button>
       </div>
     </form>

@@ -4,6 +4,8 @@ import type { ShiftInput, SiteId, Worker } from "../types/schedule";
 
 interface UseShiftFormOptions {
   onSubmit: (input: ShiftInput) => Promise<void>;
+  initialValues?: ShiftInput;
+  loadWorkers?: boolean;
 }
 
 interface FormValues {
@@ -18,7 +20,7 @@ type FormErrors = Partial<Record<keyof FormValues, string>>;
 
 const timeRangeError = "End time must be later than start time.";
 
-const initialValues: FormValues = {
+const emptyValues: FormValues = {
   workerId: "",
   siteId: "",
   date: "",
@@ -45,11 +47,17 @@ function validate(values: FormValues): FormErrors {
   return errors;
 }
 
-export function useShiftForm({ onSubmit }: UseShiftFormOptions) {
-  const [values, setValues] = useState<FormValues>(initialValues);
+export function useShiftForm({
+  onSubmit,
+  initialValues,
+  loadWorkers = true,
+}: UseShiftFormOptions) {
+  const [values, setValues] = useState<FormValues>(() =>
+    initialValues ? { ...initialValues } : emptyValues,
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [workers, setWorkers] = useState<Worker[]>([]);
-  const [workersLoading, setWorkersLoading] = useState(true);
+  const [workersLoading, setWorkersLoading] = useState(loadWorkers);
   const [workersError, setWorkersError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -59,6 +67,8 @@ export function useShiftForm({ onSubmit }: UseShiftFormOptions) {
       : null;
 
   useEffect(() => {
+    if (!loadWorkers) return;
+
     const controller = new AbortController();
 
     listWorkers(controller.signal)
@@ -82,7 +92,7 @@ export function useShiftForm({ onSubmit }: UseShiftFormOptions) {
       });
 
     return () => controller.abort();
-  }, []);
+  }, [loadWorkers]);
 
   const updateValue = <Key extends keyof FormValues>(
     key: Key,
@@ -123,7 +133,7 @@ export function useShiftForm({ onSubmit }: UseShiftFormOptions) {
       setSubmitError(
         requestError instanceof Error
           ? requestError.message
-          : "Could not schedule this shift.",
+          : "Could not save this shift.",
       );
     } finally {
       setSubmitting(false);
