@@ -30,9 +30,11 @@ afterEach(cleanup);
 
 describe('App shift flows', () => {
   const reload = vi.fn();
+  const applyShift = vi.fn();
 
   beforeEach(() => {
     reload.mockReset();
+    applyShift.mockReset();
     vi.mocked(createShift).mockReset();
     vi.mocked(createShift).mockResolvedValue(seedShifts[0]);
     vi.mocked(listWorkers).mockReset();
@@ -44,11 +46,22 @@ describe('App shift flows', () => {
       loading: false,
       error: null,
       reload,
+      applyShift,
     });
   });
 
-  it('opens the form and refreshes the schedule after a successful creation', async () => {
+  it('closes the form and applies a successfully created shift locally', async () => {
     const user = userEvent.setup();
+    const createdShift = {
+      ...seedShifts[0],
+      id: 'SH-2300',
+      siteId: 'harbor' as const,
+      siteName: 'Harbor Complex',
+      date: '2026-12-08',
+      startTime: '08:00',
+      endTime: '16:00',
+    };
+    vi.mocked(createShift).mockResolvedValue(createdShift);
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: 'Schedule worker' }));
@@ -70,11 +83,14 @@ describe('App shift flows', () => {
       endTime: '16:00',
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(reload).toHaveBeenCalledTimes(1);
+    expect(applyShift).toHaveBeenCalledWith(createdShift);
+    expect(reload).not.toHaveBeenCalled();
   });
 
-  it('opens an existing shift, saves its edited values, and refreshes the schedule', async () => {
+  it('closes the form and applies a successfully edited shift locally', async () => {
     const user = userEvent.setup();
+    const updatedShift = { ...seedShifts[0], endTime: '16:00' };
+    vi.mocked(updateShift).mockResolvedValue(updatedShift);
     render(<App />);
 
     await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
@@ -100,7 +116,8 @@ describe('App shift flows', () => {
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(listWorkers).not.toHaveBeenCalled();
-    expect(reload).toHaveBeenCalledTimes(1);
+    expect(applyShift).toHaveBeenCalledWith(updatedShift);
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it('keeps the edit form open with its values when the API reports a conflict', async () => {
@@ -123,6 +140,7 @@ describe('App shift flows', () => {
     );
     expect(within(dialog).getByLabelText('End time')).toHaveValue('16:30');
     expect(screen.getByRole('dialog', { name: 'Edit shift' })).toBeInTheDocument();
+    expect(applyShift).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
   });
 });
