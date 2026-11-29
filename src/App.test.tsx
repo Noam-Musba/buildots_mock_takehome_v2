@@ -1,7 +1,7 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createShift, listWorkers } from './api/scheduleApi';
+import { createShift, listWorkers, updateShift } from './api/scheduleApi';
 import { App } from './App';
 import { seedShifts, workers } from './data/schedule';
 import { useShifts } from './hooks/useShifts';
@@ -9,6 +9,7 @@ import { useShifts } from './hooks/useShifts';
 vi.mock('./api/scheduleApi', () => ({
   createShift: vi.fn(),
   listWorkers: vi.fn(),
+  updateShift: vi.fn(),
 }));
 
 vi.mock('./hooks/useShifts', () => ({
@@ -17,7 +18,7 @@ vi.mock('./hooks/useShifts', () => ({
 
 afterEach(cleanup);
 
-describe('App create shift flow', () => {
+describe('App shift flows', () => {
   const reload = vi.fn();
 
   beforeEach(() => {
@@ -26,6 +27,8 @@ describe('App create shift flow', () => {
     vi.mocked(createShift).mockResolvedValue(seedShifts[0]);
     vi.mocked(listWorkers).mockReset();
     vi.mocked(listWorkers).mockResolvedValue(workers);
+    vi.mocked(updateShift).mockReset();
+    vi.mocked(updateShift).mockResolvedValue(seedShifts[0]);
     vi.mocked(useShifts).mockReturnValue({
       shifts: seedShifts,
       loading: false,
@@ -57,6 +60,36 @@ describe('App create shift flow', () => {
       endTime: '16:00',
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens an existing shift, saves its edited values, and refreshes the schedule', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    const dialog = screen.getByRole('dialog', { name: 'Edit shift' });
+
+    expect(within(dialog).getByLabelText('Worker')).toHaveValue('Dana Levi — Electrician');
+    expect(within(dialog).getByLabelText('Worker')).toHaveAttribute('readonly');
+    expect(within(dialog).getByLabelText('Site')).toHaveValue('north-tower');
+    expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-11-30');
+    expect(within(dialog).getByLabelText('Start time')).toHaveValue('07:00');
+    expect(within(dialog).getByLabelText('End time')).toHaveValue('15:00');
+
+    await user.clear(within(dialog).getByLabelText('End time'));
+    await user.type(within(dialog).getByLabelText('End time'), '16:00');
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+
+    expect(updateShift).toHaveBeenCalledWith('SH-2201', {
+      workerId: 'w-1',
+      siteId: 'north-tower',
+      date: '2026-11-30',
+      startTime: '07:00',
+      endTime: '16:00',
+    });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(listWorkers).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalledTimes(1);
   });
 });
