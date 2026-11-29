@@ -11,7 +11,7 @@ interface UseShiftsResult {
 }
 
 function compareShifts(a: Shift, b: Shift) {
-  return `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`);
+  return `${a.startDate}T${a.startTime}`.localeCompare(`${b.startDate}T${b.startTime}`);
 }
 
 export function useShifts(siteId: SiteId | 'all'): UseShiftsResult {

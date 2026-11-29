@@ -25,8 +25,9 @@ describe('useShifts', () => {
     const createdShift: Shift = {
       ...seedShifts[0],
       id: 'SH-2300',
-      date: '2026-12-01',
+      startDate: '2026-12-01',
       startTime: '06:00',
+      endDate: '2026-12-01',
       endTime: '14:00',
     };
 

@@ -57,8 +57,9 @@ describe('App shift flows', () => {
       id: 'SH-2300',
       siteId: 'harbor' as const,
       siteName: 'Harbor Complex',
-      date: '2026-12-08',
+      startDate: '2026-12-08',
       startTime: '08:00',
+      endDate: '2026-12-08',
       endTime: '16:00',
     };
     vi.mocked(createShift).mockResolvedValue(createdShift);
@@ -70,7 +71,7 @@ describe('App shift flows', () => {
     await within(dialog).findByRole('option', { name: 'Dana Levi — Electrician' });
     await user.selectOptions(within(dialog).getByLabelText('Worker'), 'w-1');
     await user.selectOptions(within(dialog).getByLabelText('Site'), 'harbor');
-    await user.type(within(dialog).getByLabelText('Date'), '2026-12-08');
+    await user.type(within(dialog).getByLabelText('Start date'), '2026-12-08');
     await user.type(within(dialog).getByLabelText('Start time'), '08:00');
     await user.type(within(dialog).getByLabelText('End time'), '16:00');
     await user.click(within(dialog).getByRole('button', { name: 'Schedule worker' }));
@@ -78,8 +79,9 @@ describe('App shift flows', () => {
     expect(createShift).toHaveBeenCalledWith({
       workerId: 'w-1',
       siteId: 'harbor',
-      date: '2026-12-08',
+      startDate: '2026-12-08',
       startTime: '08:00',
+      endDate: '2026-12-08',
       endTime: '16:00',
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -99,8 +101,9 @@ describe('App shift flows', () => {
     expect(within(dialog).getByLabelText('Worker')).toHaveValue('Dana Levi — Electrician');
     expect(within(dialog).getByLabelText('Worker')).toHaveAttribute('readonly');
     expect(within(dialog).getByLabelText('Site')).toHaveValue('north-tower');
-    expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-11-30');
+    expect(within(dialog).getByLabelText('Start date')).toHaveValue('2026-11-30');
     expect(within(dialog).getByLabelText('Start time')).toHaveValue('07:00');
+    expect(within(dialog).getByLabelText('End date')).toHaveValue('2026-11-30');
     expect(within(dialog).getByLabelText('End time')).toHaveValue('15:00');
 
     await user.clear(within(dialog).getByLabelText('End time'));
@@ -110,8 +113,9 @@ describe('App shift flows', () => {
     expect(updateShift).toHaveBeenCalledWith('SH-2201', {
       workerId: 'w-1',
       siteId: 'north-tower',
-      date: '2026-11-30',
+      startDate: '2026-11-30',
       startTime: '07:00',
+      endDate: '2026-11-30',
       endTime: '16:00',
     });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -123,7 +127,9 @@ describe('App shift flows', () => {
   it('keeps the edit form open with its values when the API reports a conflict', async () => {
     const user = userEvent.setup();
     vi.mocked(updateShift).mockRejectedValue(
-      new ShiftConflictError('Dana Levi is already scheduled from 12:00 to 16:00.'),
+      new ShiftConflictError(
+        'Dana Levi is already scheduled from 2026-11-30 at 12:00 to 2026-11-30 at 16:00.',
+      ),
     );
     render(<App />);
 
@@ -136,7 +142,7 @@ describe('App shift flows', () => {
     const alert = await within(dialog).findByRole('alert');
     expect(alert).toHaveTextContent('Worker has an overlapping shift');
     expect(alert).toHaveTextContent(
-      'Dana Levi is already scheduled from 12:00 to 16:00.',
+      'Dana Levi is already scheduled from 2026-11-30 at 12:00 to 2026-11-30 at 16:00.',
     );
     expect(within(dialog).getByLabelText('End time')).toHaveValue('16:30');
     expect(screen.getByRole('dialog', { name: 'Edit shift' })).toBeInTheDocument();

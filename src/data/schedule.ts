@@ -15,10 +15,10 @@ export const workers: Worker[] = [
 ];
 
 export const seedShifts: Shift[] = [
-  { id: 'SH-2201', workerId: 'w-1', workerName: 'Dana Levi', trade: 'Electrician', siteId: 'north-tower', siteName: 'North Tower', date: '2026-11-30', startTime: '07:00', endTime: '15:00' },
-  { id: 'SH-2202', workerId: 'w-2', workerName: 'Avi Bar', trade: 'Plumber', siteId: 'harbor', siteName: 'Harbor Complex', date: '2026-11-30', startTime: '08:00', endTime: '16:00' },
-  { id: 'SH-2203', workerId: 'w-3', workerName: 'Maya Azulay', trade: 'Site Engineer', siteId: 'north-tower', siteName: 'North Tower', date: '2026-12-01', startTime: '07:30', endTime: '15:30' },
-  { id: 'SH-2204', workerId: 'w-4', workerName: 'Omer Cohen', trade: 'HVAC Technician', siteId: 'metro', siteName: 'Metro Station', date: '2026-12-01', startTime: '09:00', endTime: '17:00' },
-  { id: 'SH-2205', workerId: 'w-5', workerName: 'Neta Shalev', trade: 'Carpenter', siteId: 'harbor', siteName: 'Harbor Complex', date: '2026-12-02', startTime: '06:30', endTime: '14:30' },
-  { id: 'SH-2206', workerId: 'w-1', workerName: 'Dana Levi', trade: 'Electrician', siteId: 'metro', siteName: 'Metro Station', date: '2026-12-03', startTime: '08:00', endTime: '12:00' }
+  { id: 'SH-2201', workerId: 'w-1', workerName: 'Dana Levi', trade: 'Electrician', siteId: 'north-tower', siteName: 'North Tower', startDate: '2026-11-30', startTime: '07:00', endDate: '2026-11-30', endTime: '15:00' },
+  { id: 'SH-2202', workerId: 'w-2', workerName: 'Avi Bar', trade: 'Plumber', siteId: 'harbor', siteName: 'Harbor Complex', startDate: '2026-11-30', startTime: '08:00', endDate: '2026-11-30', endTime: '16:00' },
+  { id: 'SH-2203', workerId: 'w-3', workerName: 'Maya Azulay', trade: 'Site Engineer', siteId: 'north-tower', siteName: 'North Tower', startDate: '2026-12-01', startTime: '07:30', endDate: '2026-12-01', endTime: '15:30' },
+  { id: 'SH-2204', workerId: 'w-4', workerName: 'Omer Cohen', trade: 'HVAC Technician', siteId: 'metro', siteName: 'Metro Station', startDate: '2026-12-01', startTime: '09:00', endDate: '2026-12-01', endTime: '17:00' },
+  { id: 'SH-2205', workerId: 'w-5', workerName: 'Neta Shalev', trade: 'Carpenter', siteId: 'harbor', siteName: 'Harbor Complex', startDate: '2026-12-02', startTime: '06:30', endDate: '2026-12-02', endTime: '14:30' },
+  { id: 'SH-2206', workerId: 'w-1', workerName: 'Dana Levi', trade: 'Electrician', siteId: 'metro', siteName: 'Metro Station', startDate: '2026-12-03', startTime: '08:00', endDate: '2026-12-03', endTime: '12:00' }
 ];

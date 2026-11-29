@@ -25,13 +25,13 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole('option', { name: 'Dana Levi — Electrician' });
   await user.selectOptions(screen.getByLabelText('Worker'), 'w-1');
   await user.selectOptions(screen.getByLabelText('Site'), 'harbor');
-  await user.type(screen.getByLabelText('Date'), '2026-12-08');
+  await user.type(screen.getByLabelText('Start date'), '2026-12-08');
   await user.type(screen.getByLabelText('Start time'), '08:00');
   await user.type(screen.getByLabelText('End time'), '16:00');
 }
 
 describe('ShiftForm', () => {
-  it('validates required fields and requires the end time to be later', async () => {
+  it('validates required fields and rejects an end that is not after the start', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
 
@@ -42,40 +42,57 @@ describe('ShiftForm', () => {
 
     expect(screen.getByText('Choose a worker.')).toBeInTheDocument();
     expect(screen.getByText('Choose a site.')).toBeInTheDocument();
-    expect(screen.getByText('Choose a date.')).toBeInTheDocument();
+    expect(screen.getByText('Choose a start date.')).toBeInTheDocument();
     expect(screen.getByText('Choose a start time.')).toBeInTheDocument();
+    expect(screen.getByText('Choose an end date.')).toBeInTheDocument();
     expect(screen.getByText('Choose an end time.')).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
 
     await user.selectOptions(screen.getByLabelText('Worker'), 'w-1');
     await user.selectOptions(screen.getByLabelText('Site'), 'harbor');
-    await user.type(screen.getByLabelText('Date'), '2026-12-08');
+    await user.type(screen.getByLabelText('Start date'), '2026-12-08');
     await user.type(screen.getByLabelText('Start time'), '16:00');
-    await user.type(screen.getByLabelText('End time'), '08:00');
+    await user.type(screen.getByLabelText('End time'), '16:00');
     await user.click(screen.getByRole('button', { name: 'Schedule worker' }));
 
-    expect(screen.getByText('End time must be later than start time.')).toBeInTheDocument();
+    expect(
+      screen.getByText('End date and time must be after the start date and time.'),
+    ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('shows and clears the time range error as the times change', async () => {
+  it('defaults the end date and submits a shift that ends the next day', async () => {
     const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
 
-    render(<ShiftForm onSubmit={vi.fn()} onCancel={vi.fn()} />);
+    render(<ShiftForm onSubmit={onSubmit} onCancel={vi.fn()} />);
     await screen.findByRole('option', { name: 'Dana Levi — Electrician' });
 
-    await user.type(screen.getByLabelText('Start time'), '16:00');
-    await user.type(screen.getByLabelText('End time'), '08:00');
+    await user.selectOptions(screen.getByLabelText('Worker'), 'w-1');
+    await user.selectOptions(screen.getByLabelText('Site'), 'harbor');
+    await user.type(screen.getByLabelText('Start date'), '2026-12-08');
+    expect(screen.getByLabelText('End date')).toHaveValue('2026-12-08');
 
-    expect(screen.getByText('End time must be later than start time.')).toBeInTheDocument();
-    expect(screen.getByLabelText('End time')).toHaveAttribute('aria-invalid', 'true');
+    await user.clear(screen.getByLabelText('End date'));
+    await user.type(screen.getByLabelText('End date'), '2026-12-09');
+    await user.type(screen.getByLabelText('Start time'), '22:00');
+    await user.type(screen.getByLabelText('End time'), '06:00');
 
-    await user.clear(screen.getByLabelText('End time'));
-    await user.type(screen.getByLabelText('End time'), '17:00');
-
-    expect(screen.queryByText('End time must be later than start time.')).not.toBeInTheDocument();
-    expect(screen.getByText('Choose an end time after the start time.')).toBeInTheDocument();
+    expect(
+      screen.queryByText('End date and time must be after the start date and time.'),
+    ).not.toHaveClass(/scheduleGuidanceError/);
     expect(screen.getByLabelText('End time')).toHaveAttribute('aria-invalid', 'false');
+
+    await user.click(screen.getByRole('button', { name: 'Schedule worker' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      workerId: 'w-1',
+      siteId: 'harbor',
+      startDate: '2026-12-08',
+      startTime: '22:00',
+      endDate: '2026-12-09',
+      endTime: '06:00',
+    });
   });
 
   it('prevents duplicate submissions while the request is pending', async () => {
@@ -112,7 +129,8 @@ describe('ShiftForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Temporary network error');
     expect(screen.getByLabelText('Worker')).toHaveValue('w-1');
     expect(screen.getByLabelText('Site')).toHaveValue('harbor');
-    expect(screen.getByLabelText('Date')).toHaveValue('2026-12-08');
+    expect(screen.getByLabelText('Start date')).toHaveValue('2026-12-08');
+    expect(screen.getByLabelText('End date')).toHaveValue('2026-12-08');
     expect(screen.getByLabelText('Start time')).toHaveValue('08:00');
     expect(screen.getByLabelText('End time')).toHaveValue('16:00');
   });
@@ -134,7 +152,8 @@ describe('ShiftForm', () => {
     );
     expect(screen.getByLabelText('Worker')).toHaveValue('w-1');
     expect(screen.getByLabelText('Site')).toHaveValue('harbor');
-    expect(screen.getByLabelText('Date')).toHaveValue('2026-12-08');
+    expect(screen.getByLabelText('Start date')).toHaveValue('2026-12-08');
+    expect(screen.getByLabelText('End date')).toHaveValue('2026-12-08');
     expect(screen.getByLabelText('Start time')).toHaveValue('08:00');
     expect(screen.getByLabelText('End time')).toHaveValue('16:00');
   });

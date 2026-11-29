@@ -1,5 +1,6 @@
 import { seedShifts, sites, workers } from '../data/schedule';
 import type { Shift, ShiftInput, ShiftQuery, SiteId, Worker } from '../types/schedule';
+import { shiftsOverlap } from '../utils/shiftTime';
 
 let shifts: Shift[] = seedShifts.map((shift) => ({ ...shift }));
 let nextId = 2300;
@@ -31,10 +32,6 @@ const maybeFail = () => {
   }
 };
 
-function overlaps(aStart: string, aEnd: string, bStart: string, bEnd: string) {
-  return aStart < bEnd && bStart < aEnd;
-}
-
 function findWorker(workerId: string): Worker {
   const worker = workers.find((item) => item.id === workerId);
   if (!worker) throw new Error('Worker not found');
@@ -52,13 +49,12 @@ function ensureNoConflict(input: ShiftInput, excludedShiftId?: string) {
     (shift) =>
       shift.id !== excludedShiftId &&
       shift.workerId === input.workerId &&
-      shift.date === input.date &&
-      overlaps(input.startTime, input.endTime, shift.startTime, shift.endTime),
+      shiftsOverlap(input, shift),
   );
 
   if (conflict) {
     throw new ShiftConflictError(
-      `${conflict.workerName} is already scheduled from ${conflict.startTime} to ${conflict.endTime}.`,
+      `${conflict.workerName} is already scheduled from ${conflict.startDate} at ${conflict.startTime} to ${conflict.endDate} at ${conflict.endTime}.`,
     );
   }
 }
@@ -74,8 +70,9 @@ function buildShift(id: string, input: ShiftInput): Shift {
     trade: worker.trade,
     siteId: site.id,
     siteName: site.name,
-    date: input.date,
+    startDate: input.startDate,
     startTime: input.startTime,
+    endDate: input.endDate,
     endTime: input.endTime,
   };
 }
@@ -90,7 +87,7 @@ export async function listShifts(query: ShiftQuery = {}, signal?: AbortSignal): 
       : shifts.filter((shift) => shift.siteId === query.siteId);
 
   return [...result]
-    .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
+    .sort((a, b) => `${a.startDate}T${a.startTime}`.localeCompare(`${b.startDate}T${b.startTime}`))
     .map((shift) => ({ ...shift }));
 }
 

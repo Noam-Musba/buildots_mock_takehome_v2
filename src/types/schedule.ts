@@ -18,16 +18,18 @@ export interface Shift {
   trade: string;
   siteId: SiteId;
   siteName: string;
-  date: string;
+  startDate: string;
   startTime: string;
+  endDate: string;
   endTime: string;
 }
 
 export interface ShiftInput {
   workerId: string;
   siteId: SiteId;
-  date: string;
+  startDate: string;
   startTime: string;
+  endDate: string;
   endTime: string;
 }
 
