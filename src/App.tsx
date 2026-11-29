@@ -15,12 +15,29 @@ export function App() {
   const [siteId, setSiteId] = useState<SiteId | 'all'>('all');
   const [createFormOpen, setCreateFormOpen] = useState(false);
   const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
   const { shifts, loading, error, reload, applyShift } = useShifts(siteId);
   const editingShift = shifts.find((shift) => shift.id === editingShiftId) ?? null;
+
+  const confirmFormClose = (closeForm: () => void) => {
+    if (
+      formDirty &&
+      !window.confirm('You have unsaved changes. Discard them?')
+    ) {
+      return;
+    }
+
+    setFormDirty(false);
+    closeForm();
+  };
+
+  const closeCreateForm = () => confirmFormClose(() => setCreateFormOpen(false));
+  const closeEditForm = () => confirmFormClose(() => setEditingShiftId(null));
 
   const handleCreateShift = async (input: ShiftInput) => {
     const createdShift = await createShift(input);
     applyShift(createdShift);
+    setFormDirty(false);
     setCreateFormOpen(false);
   };
 
@@ -29,6 +46,7 @@ export function App() {
 
     const updatedShift = await updateShift(editingShift.id, input);
     applyShift(updatedShift);
+    setFormDirty(false);
     setEditingShiftId(null);
   };
 
@@ -45,7 +63,10 @@ export function App() {
             <button
               type="button"
               className={styles.scheduleButton}
-              onClick={() => setCreateFormOpen(true)}
+              onClick={() => {
+                setFormDirty(false);
+                setCreateFormOpen(true);
+              }}
             >
               Schedule worker
             </button>
@@ -81,7 +102,13 @@ export function App() {
               <p className={styles.empty}>No shifts match this site.</p>
             ) : null}
             {!loading && !error && shifts.length > 0 ? (
-              <ShiftTable shifts={shifts} onEdit={setEditingShiftId} />
+              <ShiftTable
+                shifts={shifts}
+                onEdit={(shiftId) => {
+                  setFormDirty(false);
+                  setEditingShiftId(shiftId);
+                }}
+              />
             ) : null}
           </div>
         </section>
@@ -90,18 +117,19 @@ export function App() {
       <Modal
         open={createFormOpen}
         title="Schedule worker"
-        onClose={() => setCreateFormOpen(false)}
+        onClose={closeCreateForm}
       >
         <ShiftForm
           onSubmit={handleCreateShift}
-          onCancel={() => setCreateFormOpen(false)}
+          onCancel={closeCreateForm}
+          onDirtyChange={setFormDirty}
         />
       </Modal>
 
       <Modal
         open={Boolean(editingShift)}
         title="Edit shift"
-        onClose={() => setEditingShiftId(null)}
+        onClose={closeEditForm}
       >
         {editingShift ? (
           <ShiftForm
@@ -119,7 +147,8 @@ export function App() {
             submitLabel="Save changes"
             submittingLabel="Saving..."
             onSubmit={handleUpdateShift}
-            onCancel={() => setEditingShiftId(null)}
+            onCancel={closeEditForm}
+            onDirtyChange={setFormDirty}
           />
         ) : null}
       </Modal>

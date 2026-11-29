@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { sites } from "../../data/schedule";
 import { useShiftForm } from "../../hooks/useShiftForm";
 import type { ShiftInput, SiteId } from "../../types/schedule";
@@ -12,6 +13,7 @@ interface ShiftFormProps {
   workerDisplayValue?: string;
   submitLabel?: string;
   submittingLabel?: string;
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 export function ShiftForm({
@@ -22,6 +24,7 @@ export function ShiftForm({
   workerDisplayValue,
   submitLabel = "Schedule worker",
   submittingLabel = "Scheduling...",
+  onDirtyChange,
 }: ShiftFormProps) {
   const editing = mode === "edit";
   const {
@@ -31,6 +34,7 @@ export function ShiftForm({
     workersLoading,
     workersError,
     submitting,
+    isDirty,
     submitError,
     liveDateTimeRangeError,
     endTimeError,
@@ -38,6 +42,10 @@ export function ShiftForm({
     updateValue,
     handleSubmit,
   } = useShiftForm({ onSubmit, initialValues, loadWorkers: !editing });
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>

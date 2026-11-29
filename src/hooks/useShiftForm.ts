@@ -86,9 +86,12 @@ export function useShiftForm({
   initialValues,
   loadWorkers = true,
 }: UseShiftFormOptions) {
-  const [values, setValues] = useState<FormValues>(() =>
+  const [initialFormValues] = useState<FormValues>(() =>
     initialValues ? { ...initialValues } : emptyValues,
   );
+  const [values, setValues] = useState<FormValues>(() => ({
+    ...initialFormValues,
+  }));
   const [errors, setErrors] = useState<FormErrors>({});
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [workersLoading, setWorkersLoading] = useState(loadWorkers);
@@ -103,6 +106,9 @@ export function useShiftForm({
     !isShiftEndAfterStart(values)
       ? dateTimeRangeError
       : null;
+  const isDirty = (Object.keys(initialFormValues) as Array<keyof FormValues>).some(
+    (key) => values[key] !== initialFormValues[key],
+  );
 
   useEffect(() => {
     if (!loadWorkers) return;
@@ -190,6 +196,7 @@ export function useShiftForm({
     workersLoading,
     workersError,
     submitting,
+    isDirty,
     submitError,
     liveDateTimeRangeError,
     endTimeError:
