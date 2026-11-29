@@ -110,8 +110,9 @@ export function App() {
             initialValues={{
               workerId: editingShift.workerId,
               siteId: editingShift.siteId,
-              date: editingShift.date,
+              startDate: editingShift.startDate,
               startTime: editingShift.startTime,
+              endDate: editingShift.endDate,
               endTime: editingShift.endTime,
             }}
             workerDisplayValue={`${editingShift.workerName} — ${editingShift.trade}`}

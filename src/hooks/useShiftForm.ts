@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { listWorkers, ShiftConflictError } from "../api/scheduleApi";
 import type { ShiftInput, SiteId, Worker } from "../types/schedule";
+import { isShiftEndAfterStart } from "../utils/shiftTime";
 
 interface UseShiftFormOptions {
   onSubmit: (input: ShiftInput) => Promise<void>;
@@ -11,8 +12,9 @@ interface UseShiftFormOptions {
 interface FormValues {
   workerId: string;
   siteId: SiteId | "";
-  date: string;
+  startDate: string;
   startTime: string;
+  endDate: string;
   endTime: string;
 }
 
@@ -23,13 +25,20 @@ interface SubmitError {
   message: string;
 }
 
-const timeRangeError = "End time must be later than start time.";
+const dateTimeRangeError = "End date and time must be after the start date and time.";
+const dateTimeFields: Array<keyof FormValues> = [
+  "startDate",
+  "startTime",
+  "endDate",
+  "endTime",
+];
 
 const emptyValues: FormValues = {
   workerId: "",
   siteId: "",
-  date: "",
+  startDate: "",
   startTime: "",
+  endDate: "",
   endTime: "",
 };
 
@@ -38,15 +47,18 @@ function validate(values: FormValues): FormErrors {
 
   if (!values.workerId) errors.workerId = "Choose a worker.";
   if (!values.siteId) errors.siteId = "Choose a site.";
-  if (!values.date) errors.date = "Choose a date.";
+  if (!values.startDate) errors.startDate = "Choose a start date.";
   if (!values.startTime) errors.startTime = "Choose a start time.";
+  if (!values.endDate) errors.endDate = "Choose an end date.";
   if (!values.endTime) errors.endTime = "Choose an end time.";
   if (
+    values.startDate &&
     values.startTime &&
+    values.endDate &&
     values.endTime &&
-    values.endTime <= values.startTime
+    !isShiftEndAfterStart(values)
   ) {
-    errors.endTime = timeRangeError;
+    errors.endTime = dateTimeRangeError;
   }
 
   return errors;
@@ -83,9 +95,13 @@ export function useShiftForm({
   const [workersError, setWorkersError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
-  const liveTimeRangeError =
-    values.startTime && values.endTime && values.endTime <= values.startTime
-      ? timeRangeError
+  const liveDateTimeRangeError =
+    values.startDate &&
+    values.startTime &&
+    values.endDate &&
+    values.endTime &&
+    !isShiftEndAfterStart(values)
+      ? dateTimeRangeError
       : null;
 
   useEffect(() => {
@@ -120,13 +136,21 @@ export function useShiftForm({
     key: Key,
     value: FormValues[Key],
   ) => {
-    setValues((current) => ({ ...current, [key]: value }));
+    setValues((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === "startDate" &&
+      (!current.endDate || current.endDate === current.startDate)
+        ? { endDate: value }
+        : {}),
+    }));
     setErrors((current) => ({
       ...current,
       [key]: undefined,
-      ...(key === "startTime" && current.endTime === timeRangeError
+      ...(dateTimeFields.includes(key) && current.endTime === dateTimeRangeError
         ? { endTime: undefined }
         : {}),
+      ...(key === "startDate" ? { endDate: undefined } : {}),
     }));
     setSubmitError(null);
   };
@@ -147,8 +171,9 @@ export function useShiftForm({
       await onSubmit({
         workerId: values.workerId,
         siteId: values.siteId,
-        date: values.date,
+        startDate: values.startDate,
         startTime: values.startTime,
+        endDate: values.endDate,
         endTime: values.endTime,
       });
     } catch (requestError: unknown) {
@@ -166,10 +191,10 @@ export function useShiftForm({
     workersError,
     submitting,
     submitError,
-    liveTimeRangeError,
+    liveDateTimeRangeError,
     endTimeError:
-      errors.endTime === timeRangeError ? undefined : errors.endTime,
-    endTimeInvalid: Boolean(liveTimeRangeError || errors.endTime),
+      errors.endTime === dateTimeRangeError ? undefined : errors.endTime,
+    endTimeInvalid: Boolean(liveDateTimeRangeError || errors.endTime),
     updateValue,
     handleSubmit,
   };

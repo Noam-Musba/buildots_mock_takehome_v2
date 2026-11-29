@@ -15,8 +15,8 @@ export function ShiftTable({ shifts, onEdit }: ShiftTableProps) {
             <th>Worker</th>
             <th>Trade</th>
             <th>Site</th>
-            <th>Date</th>
-            <th>Time</th>
+            <th>Start</th>
+            <th>End</th>
             <th><span className={styles.visuallyHidden}>Actions</span></th>
           </tr>
         </thead>
@@ -29,8 +29,8 @@ export function ShiftTable({ shifts, onEdit }: ShiftTableProps) {
               </td>
               <td>{shift.trade}</td>
               <td>{shift.siteName}</td>
-              <td>{shift.date}</td>
-              <td>{shift.startTime}–{shift.endTime}</td>
+              <td>{shift.startDate} {shift.startTime}</td>
+              <td>{shift.endDate} {shift.endTime}</td>
               <td>
                 {onEdit ? (
                   <button type="button" className={styles.editButton} onClick={() => onEdit(shift.id)}>

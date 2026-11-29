@@ -32,7 +32,7 @@ export function ShiftForm({
     workersError,
     submitting,
     submitError,
-    liveTimeRangeError,
+    liveDateTimeRangeError,
     endTimeError,
     endTimeInvalid,
     updateValue,
@@ -100,20 +100,24 @@ export function ShiftForm({
         </select>
       </FormField>
 
-      <FormField label="Date" htmlFor="shift-date" error={errors.date}>
-        <input
-          id="shift-date"
-          type="date"
-          value={values.date}
-          onChange={(event) => updateValue("date", event.target.value)}
-          disabled={submitting}
-          aria-invalid={Boolean(errors.date)}
-          required
-        />
-      </FormField>
+      <div className={styles.scheduleGroup}>
+        <div className={styles.scheduleFields}>
+          <FormField
+            label="Start date"
+            htmlFor="shift-start-date"
+            error={errors.startDate}
+          >
+            <input
+              id="shift-start-date"
+              type="date"
+              value={values.startDate}
+              onChange={(event) => updateValue("startDate", event.target.value)}
+              disabled={submitting}
+              aria-invalid={Boolean(errors.startDate)}
+              required
+            />
+          </FormField>
 
-      <div className={styles.timeGroup}>
-        <div className={styles.timeFields}>
           <FormField
             label="Start time"
             htmlFor="shift-start-time"
@@ -131,6 +135,23 @@ export function ShiftForm({
           </FormField>
 
           <FormField
+            label="End date"
+            htmlFor="shift-end-date"
+            error={errors.endDate}
+          >
+            <input
+              id="shift-end-date"
+              type="date"
+              value={values.endDate}
+              onChange={(event) => updateValue("endDate", event.target.value)}
+              disabled={submitting}
+              aria-describedby="shift-schedule-guidance"
+              aria-invalid={Boolean(errors.endDate || liveDateTimeRangeError)}
+              required
+            />
+          </FormField>
+
+          <FormField
             label="End time"
             htmlFor="shift-end-time"
             error={endTimeError}
@@ -141,7 +162,7 @@ export function ShiftForm({
               value={values.endTime}
               onChange={(event) => updateValue("endTime", event.target.value)}
               disabled={submitting}
-              aria-describedby="shift-time-guidance"
+              aria-describedby="shift-schedule-guidance"
               aria-invalid={endTimeInvalid}
               required
             />
@@ -149,11 +170,12 @@ export function ShiftForm({
         </div>
 
         <p
-          id="shift-time-guidance"
-          className={`${styles.timeGuidance} ${liveTimeRangeError ? styles.timeGuidanceError : ""}`}
+          id="shift-schedule-guidance"
+          className={`${styles.scheduleGuidance} ${liveDateTimeRangeError ? styles.scheduleGuidanceError : ""}`}
           aria-live="polite"
         >
-          {liveTimeRangeError ?? "Choose an end time after the start time."}
+          {liveDateTimeRangeError ??
+            "End date and time must be after the start date and time."}
         </p>
       </div>
 

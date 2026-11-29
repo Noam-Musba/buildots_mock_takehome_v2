@@ -1,11 +1,11 @@
 .form { display: grid; gap: 18px; }
 .form input[readonly] { color: #475467; background: #f9fafb; cursor: default; }
-.timeGroup { display: grid; gap: 9px; }
-.timeFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.timeGuidance { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: #667085; font-size: 0.82rem; line-height: 1.4; }
-.timeGuidance::before { width: 17px; height: 17px; display: grid; flex: none; place-items: center; margin-top: 1px; border-radius: 50%; color: #2563eb; background: #eff6ff; content: 'i'; font-size: 0.7rem; font-weight: 800; }
-.timeGuidanceError { padding: 9px 11px; border: 1px solid #fecdca; border-radius: 9px; color: #b42318; background: #fffbfa; }
-.timeGuidanceError::before { color: white; background: #d92d20; content: '!'; }
+.scheduleGroup { display: grid; gap: 9px; }
+.scheduleFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.scheduleGuidance { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: #667085; font-size: 0.82rem; line-height: 1.4; }
+.scheduleGuidance::before { width: 17px; height: 17px; display: grid; flex: none; place-items: center; margin-top: 1px; border-radius: 50%; color: #2563eb; background: #eff6ff; content: 'i'; font-size: 0.7rem; font-weight: 800; }
+.scheduleGuidanceError { padding: 9px 11px; border: 1px solid #fecdca; border-radius: 9px; color: #b42318; background: #fffbfa; }
+.scheduleGuidanceError::before { color: white; background: #d92d20; content: '!'; }
 .submitError { margin: 0; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 9px; color: #991b1b; background: #fff1f2; font-size: 0.9rem; }
 .submitError p { margin: 4px 0 0; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin: 4px -22px -22px; padding: 18px 22px; border-top: 1px solid #eaecf0; }
@@ -17,7 +17,7 @@
 .submitButton:hover:not(:disabled) { background: #1d4ed8; }
 
 @media (max-width: 520px) {
-  .timeFields { grid-template-columns: 1fr; }
+  .scheduleFields { grid-template-columns: 1fr; }
   .actions { flex-direction: column-reverse; }
   .actions button { width: 100%; }
 }
