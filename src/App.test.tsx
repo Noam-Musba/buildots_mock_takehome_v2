@@ -26,7 +26,10 @@ vi.mock('./hooks/useShifts', () => ({
   useShifts: vi.fn(),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('App shift flows', () => {
   const reload = vi.fn();
@@ -148,5 +151,42 @@ describe('App shift flows', () => {
     expect(screen.getByRole('dialog', { name: 'Edit shift' })).toBeInTheDocument();
     expect(applyShift).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('warns before discarding unsaved changes and keeps the form values when declined', async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Schedule worker' }));
+    const dialog = screen.getByRole('dialog', { name: 'Schedule worker' });
+    await within(dialog).findByRole('option', { name: 'Dana Levi — Electrician' });
+    await user.selectOptions(within(dialog).getByLabelText('Worker'), 'w-1');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).toHaveBeenCalledWith(
+      'You have unsaved changes. Discard them?',
+    );
+    expect(screen.getByRole('dialog', { name: 'Schedule worker' })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Worker')).toHaveValue('w-1');
+
+    confirm.mockReturnValue(true);
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Schedule worker' })).not.toBeInTheDocument();
+  });
+
+  it('closes an unchanged edit form without showing a warning', async () => {
+    const user = userEvent.setup();
+    const confirm = vi.spyOn(window, 'confirm');
+    render(<App />);
+
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0]);
+    const dialog = screen.getByRole('dialog', { name: 'Edit shift' });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Edit shift' })).not.toBeInTheDocument();
   });
 });
